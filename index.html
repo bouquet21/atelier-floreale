@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f8f5f0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Atelier Floreale</title>
+
+  <!-- Manifest PWA dinamico -->
+  <link rel="manifest" id="pwa-manifest" href="" />
+
+  <!-- Font editoriali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --surface: #fffdf9;
+      --envelope-back: #ede6dc;
+      --envelope-front: #f5f0e8;
+      --envelope-flap: #e8e0d4;
+      --seal: #7a232e;
+      --seal-highlight: #a8424f;
+      --accent: #b89763;
+      --text: #2c2623;
+      --muted: #786e67;
+      --border: rgba(44, 38, 35, 0.12);
+      --petal-1: #f4d8dc;
+      --petal-2: #e7b5bc;
+      --petal-3: #f9ebe8;
+    }
+
+    [data-theme="rosa"] {
+      --bg: #fdf6f6;
+      --surface: #ffffff;
+      --envelope-back: #f4e2e3;
+      --envelope-front: #fbf0f0;
+      --envelope-flap: #eed7d9;
+      --seal: #b56576;
+      --seal-highlight: #d48b9a;
+      --accent: #c9a66b;
+      --text: #3a2a2d;
+      --muted: #8a7276;
+      --petal-1: #f7cad0;
+      --petal-2: #e8a5b0;
+      --petal-3: #fff0f2;
+    }
+
+    [data-theme="salvia"] {
+      --bg: #f4f6f2;
+      --surface: #fcfdfa;
+      --envelope-back: #dde4d9;
+      --envelope-front: #ecf0e9;
+      --envelope-flap: #d2dacd;
+      --seal: #526853;
+      --seal-highlight: #6f8870;
+      --accent: #b49a6a;
+      --text: #263026;
+      --muted: #687568;
+      --petal-1: #e4ebe0;
+      --petal-2: #c7d5bf;
+      --petal-3: #f7f9f5;
+    }
+
+    [data-theme="notte"] {
+      --bg: #17191c;
+      --surface: #22252a;
+      --envelope-back: #2b2f36;
+      --envelope-front: #333841;
+      --envelope-flap: #252930;
+      --seal: #c5a46d;
+      --seal-highlight: #e0c392;
+      --accent: #d4b886;
+      --text: #f3efe9;
+      --muted: #a6a098;
+      --border: rgba(243, 239, 233, 0.14);
+      --petal-1: #e7d4b5;
+      --petal-2: #c5a46d;
+      --petal-3: #f4ead8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background 0.6s ease, color 0.6s ease;
+      overflow-x: hidden;
+    }
+
+    #petals-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-pill:active { transform: scale(0.96); }
+
+    main {
+      position: relative;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 20px 44px;
+      z-index: 10;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .recipient-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 7vw, 3rem);
+      font-weight: 400;
+      font-style: italic;
+      text-align: center;
+      margin-bottom: 34px;
+      min-height: 1.2em;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Busta 3D */
+    .stage {
+      position: relative;
+      width: min(340px, 88vw);
+      height: 230px;
+      perspective: 1100px;
+      margin-bottom: 30px;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.is-open .stage {
+      transform: translateY(110px);
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: var(--envelope-back);
+      border-radius: 6px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.12);
+    }
+
+    /* Bouquet dentro la busta */
+    .bouquet-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 240px;
+      height: 290px;
+      transform: translateX(-50%) translateY(35px) scale(0.72);
+      transform-origin: bottom center;
+      opacity: 0;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.6s ease 0.25s;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    body.is-open .bouquet-wrap {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-120px) scale(1);
+    }
+
+    .bouquet-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 24px rgba(0,0,0,0.18));
+      display: none;
+    }
+
+    .bouquet-img.visible { display: block; }
+    .bouquet-svg.hidden { display: none; }
+
+    /* Fronte busta */
+    .env-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .env-front::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--envelope-front);
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .env-front::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--envelope-back) 55%, var(--envelope-front));
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    /* Lembo superiore */
+    .env-flap {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 132px;
+      background: var(--envelope-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.3s ease;
+      z-index: 4;
+      backface-visibility: visible;
+    }
+
+    body.is-open .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Sigillo in ceralacca */
+    .wax-seal {
+      position: absolute;
+      top: 102px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 35% 32%, var(--seal-highlight), var(--seal) 68%);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22), inset 0 2px 4px rgba(255,255,255,0.25);
+      z-index: 6;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+      transition: transform 0.3s ease, opacity 0.35s ease;
+    }
+
+    .wax-seal::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.24);
+    }
+
+    .wax-seal:active { transform: translateX(-50%) scale(0.92); }
+    body.is-open .wax-seal { opacity: 0; pointer-events: none; transform: translateX(-50%) scale(0.7); }
+
+    /* Biglietto con messaggio */
+    .card-panel {
+      width: min(360px, 90vw);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+      transition: opacity 0.7s ease 0.55s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+      margin-top: 120px;
+    }
+
+    body.is-open .card-panel {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .card-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.38rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+    }
+
+    .card-sender {
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Pulsante principale */
+    .cta-primary {
+      appearance: none;
+      border: none;
+      background: var(--seal);
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+      transition: transform 0.2s ease, opacity 0.3s ease;
+    }
+
+    .cta-primary:active { transform: scale(0.96); }
+    body.is-open .cta-primary { opacity: 0; pointer-events: none; display: none; }
+
+    /* Modal / Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .overlay.active { display: flex; }
+
+    .drawer {
+      width: min(480px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 22px 22px 0 0;
+      padding: 24px 20px 32px;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .drawer h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 500;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+
+    .field textarea { min-height: 90px; resize: vertical; }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .theme-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .theme-btn.selected {
+      border-color: var(--seal);
+      background: var(--seal);
+      color: #fff;
+    }
+
+    .code-output {
+      margin-top: 12px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 0.75rem;
+      word-break: break-all;
+      display: none;
+    }
+    .code-output.visible { display: block; }
+
+    .btn-block {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--seal);
+      color: #fff;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 12px;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      z-index: 12;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body data-theme="avorio">
+
+  <canvas id="petals-canvas"></canvas>
+
+  <header>
+    <div class="brand">Atelier Floreale</div>
+    <div class="header-actions">
+      <button class="btn-pill" id="btn-open-code">Ho un codice</button>
+      <button class="btn-pill" id="btn-customize">Personalizza</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow" id="eyebrow-text">Un pensiero per te</div>
+    <h1 class="recipient-heading" id="recipient-display"></h1>
+
+    <div class="stage" id="stage">
+      <div class="envelope">
+        <div class="env-back"></div>
+
+        <!-- Bouquet -->
+        <div class="bouquet-wrap" id="bouquet-wrap">
+          <img id="bouquet-img" class="bouquet-img" alt="Bouquet" />
+          <svg class="bouquet-svg" id="bouquet-svg" viewBox="0 0 240 280" width="240" height="280" aria-hidden="true">
+            <defs>
+              <radialGradient id="roseCream" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fffdf9"/>
+                <stop offset="65%" stop-color="#f0e1cf"/>
+                <stop offset="100%" stop-color="#d8bea4"/>
+              </radialGradient>
+              <radialGradient id="roseBlush" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fcecef"/>
+                <stop offset="65%" stop-color="#ebbcc5"/>
+                <stop offset="100%" stop-color="#c98593"/>
+              </radialGradient>
+              <radialGradient id="roseBurgundy" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#9e3545"/>
+                <stop offset="70%" stop-color="#6b1d28"/>
+                <stop offset="100%" stop-color="#3f0f17"/>
+              </radialGradient>
+            </defs>
+            <!-- Steli e foglie -->
+            <g stroke="#4b6048" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M120 270 Q116 190 90 120"/>
+              <path d="M120 270 Q122 185 120 95"/>
+              <path d="M120 270 Q128 190 155 125"/>
+              <path d="M120 270 Q100 200 68 150"/>
+              <path d="M120 270 Q140 200 175 150"/>
+            </g>
+            <g fill="#6d846c" opacity="0.92">
+              <ellipse cx="64" cy="145" rx="22" ry="11" transform="rotate(-35 64 145)"/>
+              <ellipse cx="176" cy="142" rx="22" ry="11" transform="rotate(35 176 142)"/>
+              <ellipse cx="82" cy="108" rx="20" ry="10" transform="rotate(-50 82 108)"/>
+              <ellipse cx="160" cy="106" rx="20" ry="10" transform="rotate(50 160 106)"/>
+              <ellipse cx="120" cy="82" rx="18" ry="9" transform="rotate(-8 120 82)"/>
+            </g>
+            <!-- Fiori -->
+            <circle cx="92" cy="118" r="28" fill="url(#roseCream)"/>
+            <circle cx="148" cy="118" r="27" fill="url(#roseBlush)"/>
+            <circle cx="120" cy="96" r="30" fill="url(#roseCream)"/>
+            <circle cx="78" cy="148" r="22" fill="url(#roseBurgundy)"/>
+            <circle cx="164" cy="148" r="23" fill="url(#roseCream)"/>
+            <circle cx="120" cy="138" r="29" fill="url(#roseBlush)"/>
+            <!-- Fiocco -->
+            <path d="M104 226 Q120 236 136 226" stroke="#b89763" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M120 230 Q106 244 100 260 M120 230 Q134 244 140 260" stroke="#b89763" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+
+        <button class="wax-seal" id="wax-seal" aria-label="Apri il biglietto">AF</button>
+      </div>
+    </div>
+
+    <button class="cta-primary" id="btn-open">Apri il biglietto</button>
+
+    <section class="card-panel" id="card-panel">
+      <p class="card-message" id="message-display"></p>
+      <div class="card-sender" id="sender-display"></div>
+      <button class="btn-pill" id="btn-reset" style="margin-top:20px;">Richiudi la busta</button>
+    </section>
+  </main>
+
+  <footer>ATELIER FLOREALE</footer>
+
+  <!-- Drawer Personalizza -->
+  <div class="overlay" id="overlay-customize">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2>Crea il tuo bouquet</h2>
+        <button class="btn-pill" id="close-customize">Chiudi</button>
+      </div>
+
+      <div class="field">
+        <label for="input-to">Per (Destinatario)</label>
+        <input id="input-to" type="text" placeholder="Scrivi il nome..." />
+      </div>
+
+      <div class="field">
+        <label for="input-msg">Messaggio</label>
+        <textarea id="input-msg" placeholder="Scrivi qui la tua dedica..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="input-from">Da (Mittente)</label>
+        <input id="input-from" type="text" placeholder="Il tuo nome..." />
+      </div>
+
+      <div class="field">
+        <label>Tema colore</label>
+        <div class="themes">
+          <button type="button" class="theme-btn selected" data-set-theme="avorio">Avorio</button>
+          <button type="button" class="theme-btn" data-set-theme="rosa">Rosa</button>
+          <button type="button" class="theme-btn" data-set-theme="salvia">Salvia</button>
+          <button type="button" class="theme-btn" data-set-theme="notte">Notte</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-img">Foto bouquet reale (opzionale, PNG/WebP)</label>
+        <input id="input-img" type="file" accept="image/png,image/webp,image/jpeg" />
+      </div>
+
+      <button class="btn-block" id="btn-apply">Salva e genera codice</button>
+      <div class="code-output" id="code-output"></div>
+      <button class="btn-block btn-outline" id="btn-copy-link" style="display:none;">Copia link condivisibile</button>
+    </div>
+  </div>
+
+  <!-- Drawer Codice -->
+  <div class="overlay" id="overlay-code">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2>Inserisci il codice</h2>
+        <button class="btn-pill" id="close-code">Chiudi</button>
+      </div>
+      <div class="field">
+        <label for="input-code">Codice ricevuto (o intero link)</label>
+        <textarea id="input-code" placeholder="Incolla qui il codice del bouquet..."></textarea>
+      </div>
+      <button class="btn-block" id="btn-unlock-code">Apri bouquet</button>
+    </div>
+  </div>
+
+  <script>
+    // Manifest dinamico PWA
+    const manifestObj = {
+      name: "Atelier Floreale",
+      short_name: "Atelier",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f8f5f0",
+      theme_color: "#f8f5f0"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+    // Stato iniziale (vuoto, senza nomi né messaggi)
+    const state = {
+      to: "",
+      msg: "",
+      from: "",
+      theme: "avorio"
+    };
+
+    const body = document.body;
+    const recipientDisplay = document.getElementById('recipient-display');
+    const messageDisplay = document.getElementById('message-display');
+    const senderDisplay = document.getElementById('sender-display');
+    const bouquetImg = document.getElementById('bouquet-img');
+    const bouquetSvg = document.getElementById('bouquet-svg');
+
+    function renderState() {
+      body.setAttribute('data-theme', state.theme || 'avorio');
+      recipientDisplay.textContent = state.to ? `Per ${state.to}` : "";
+      messageDisplay.textContent = state.msg || "";
+      senderDisplay.textContent = state.from ? `— ${state.from}` : "";
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.setTheme === state.theme);
+      });
+    }
+
+    // Se nella stessa cartella su GitHub c'è bouquet.png, lo usa automaticamente
+    const defaultImg = new Image();
+    defaultImg.onload = () => {
+      bouquetImg.src = 'bouquet.png';
+      bouquetImg.classList.add('visible');
+      bouquetSvg.classList.add('hidden');
+    };
+    defaultImg.src = 'bouquet.png';
+
+    // Codifica / Decodifica Base64 sicura per UTF-8
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(code) {
+      let clean = code.trim();
+      if (clean.includes('?b=')) clean = clean.split('?b=')[1].split('&')[0];
+      clean = clean.replace(/-/g, '+').replace(/_/g, '/');
+      while (clean.length % 4) clean += '=';
+      const bin = atob(clean);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    // Carica da URL se presente ?b=...
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('b')) {
+      try {
+        const data = decodePayload(params.get('b'));
+        Object.assign(state, data);
+      } catch (e) {}
+    }
+    renderState();
+
+    // Apertura / chiusura busta
+    function openEnvelope() {
+      body.classList.add('is-open');
+      burstPetals(42);
+    }
+    document.getElementById('btn-open').addEventListener('click', openEnvelope);
+    document.getElementById('wax-seal').addEventListener('click', openEnvelope);
+    document.getElementById('btn-reset').addEventListener('click', () => body.classList.remove('is-open'));
+
+    // Drawer Personalizza
+    const overlayCustomize = document.getElementById('overlay-customize');
+    document.getElementById('btn-customize').addEventListener('click', () => {
+      document.getElementById('input-to').value = state.to;
+      document.getElementById('input-msg').value = state.msg;
+      document.getElementById('input-from').value = state.from;
+      overlayCustomize.classList.add('active');
+    });
+    document.getElementById('close-customize').addEventListener('click', () => overlayCustomize.classList.remove('active'));
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.setTheme;
+        renderState();
+      });
+    });
+
+    document.getElementById('input-img').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        bouquetImg.src = reader.result;
+        bouquetImg.classList.add('visible');
+        bouquetSvg.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    let lastGeneratedUrl = '';
+    document.getElementById('btn-apply').addEventListener('click', () => {
+      state.to = document.getElementById('input-to').value.trim();
+      state.msg = document.getElementById('input-msg').value.trim();
+      state.from = document.getElementById('input-from').value.trim();
+      renderState();
+
+      const code = encodePayload(state);
+      const base = window.location.origin + window.location.pathname;
+      lastGeneratedUrl = `${base}?b=${code}`;
+
+      const out = document.getElementById('code-output');
+      out.textContent = `Codice: ${code}`;
+      out.classList.add('visible');
+      document.getElementById('btn-copy-link').style.display = 'block';
+    });
+
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastGeneratedUrl);
+        document.getElementById('btn-copy-link').textContent = 'Link copiato!';
+        setTimeout(() => {
+          document.getElementById('btn-copy-link').textContent = 'Copia link condivisibile';
+        }, 1800);
+      } catch (e) {
+        prompt('Copia questo link:', lastGeneratedUrl);
+      }
+    });
+
+    // Drawer Codice
+    const overlayCode = document.getElementById('overlay-code');
+    document.getElementById('btn-open-code').addEventListener('click', () => overlayCode.classList.add('active'));
+    document.getElementById('close-code').addEventListener('click', () => overlayCode.classList.remove('active'));
+    document.getElementById('btn-unlock-code').addEventListener('click', () => {
+      const val = document.getElementById('input-code').value;
+      try {
+        const data = decodePayload(val);
+        Object.assign(state, data);
+        renderState();
+        overlayCode.classList.remove('active');
+        body.classList.remove('is-open');
+      } catch (e) {
+        alert('Codice non valido. Controlla di averlo copiato per intero.');
+      }
+    });
+
+    // Animazione petali su Canvas
+    const canvas = document.getElementById('petals-canvas');
+    const ctx = canvas.getContext('2d');
+    let petals = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function createPetal(fromTop = true) {
+      const styles = getComputedStyle(body);
+      const colors = [
+        styles.getPropertyValue('--petal-1').trim(),
+        styles.getPropertyValue('--petal-2').trim(),
+        styles.getPropertyValue('--petal-3').trim()
+      ];
+      return {
+        x: Math.random() * canvas.width,
+        y: fromTop ? -20 - Math.random() * canvas.height * 0.4 : canvas.height * 0.45,
+        r: 5 + Math.random() * 7,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 0.9 + Math.random() * 1.6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.05,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 0.85
+      };
+    }
+
+    function burstPetals(count) {
+      for (let i = 0; i < count; i++) {
+        petals.push(createPetal(false));
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.x += p.vx + Math.sin(p.y * 0.015) * 0.5;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > canvas.height + 24) {
+          petals.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
