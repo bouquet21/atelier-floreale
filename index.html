@@ -87,7 +87,6 @@
       transition: color 0.9s ease;
     }
 
-    /* Sfuma gradualmente da bordeaux a crema all'apertura */
     .bg-wash {
       position: fixed;
       inset: 0;
@@ -98,13 +97,8 @@
       z-index: 1;
     }
 
-    body.is-open .bg-wash {
-      opacity: 1;
-    }
-
-    body.is-open {
-      color: var(--text-open);
-    }
+    body.is-open .bg-wash { opacity: 1; }
+    body.is-open { color: var(--text-open); }
 
     #petals-canvas {
       position: fixed;
@@ -149,10 +143,7 @@
       transition: transform 0.2s ease, border-color 0.4s ease;
     }
 
-    body.is-open .btn-compact {
-      border-color: var(--border-open);
-    }
-
+    body.is-open .btn-compact { border-color: var(--border-open); }
     .btn-compact:active { transform: scale(0.95); }
 
     main {
@@ -194,7 +185,6 @@
       font-weight: 400;
     }
 
-    /* Area centrale busta + uscita lenta bouquet e bigliettino */
     .center-scene {
       position: relative;
       width: min(330px, 86vw);
@@ -214,9 +204,7 @@
       z-index: 12;
     }
 
-    body.is-open .stage {
-      transform: translateY(34px);
-    }
+    body.is-open .stage { transform: translateY(34px); }
 
     .envelope {
       position: relative;
@@ -233,7 +221,6 @@
       box-shadow: 0 24px 55px rgba(0, 0, 0, 0.36);
     }
 
-    /* Bouquet che sale piano da dentro la busta */
     .bouquet-wrap {
       position: absolute;
       left: 50%;
@@ -269,7 +256,6 @@
     .bouquet-img.visible { display: block; }
     .bouquet-svg.hidden { display: none; }
 
-    /* Bigliettino in carta ruvida che sale insieme al bouquet */
     .note-card {
       position: absolute;
       left: 50%;
@@ -325,7 +311,6 @@
       color: #6e595d;
     }
 
-    /* Tasca anteriore busta con pieghe nitide */
     .env-front {
       position: absolute;
       inset: 0;
@@ -341,7 +326,6 @@
       display: block;
     }
 
-    /* Lembo superiore 3D */
     .env-flap {
       position: absolute;
       top: 0; left: 0; right: 0;
@@ -365,39 +349,47 @@
       z-index: 4;
     }
 
-    /* Sigillo in ceralacca 3D */
+    /* Sigillo in ceralacca dorata (sigillo.png con fallback) */
     .wax-seal {
       position: absolute;
-      top: 90px;
+      top: 86px;
       left: 50%;
       transform: translateX(-50%);
+      width: 74px;
+      height: 74px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      z-index: 22;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: rgba(247, 232, 214, 0.9);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-style: italic;
+      transition: opacity 0.45s ease, transform 0.55s ease;
+    }
+
+    .wax-seal img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+    }
+
+    .wax-seal.fallback {
       width: 64px;
       height: 64px;
-      border-radius: 50%;
-      border: none;
+      top: 90px;
       background:
         radial-gradient(circle at 32% 28%, var(--seal-highlight), var(--seal) 68%, #470a13 100%);
       box-shadow:
         0 10px 22px rgba(0, 0, 0, 0.34),
         inset 0 2px 5px rgba(255, 255, 255, 0.28),
         inset 0 -4px 8px rgba(0, 0, 0, 0.35);
-      z-index: 22;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      color: rgba(247, 232, 214, 0.85);
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.45rem;
-      font-style: italic;
-      transition: opacity 0.45s ease, transform 0.55s ease;
-    }
-
-    .wax-seal::before {
-      content: '';
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 235, 220, 0.26);
     }
 
     body.is-open .wax-seal {
@@ -406,7 +398,6 @@
       pointer-events: none;
     }
 
-    /* Pulsante in basso ben staccato dalla busta */
     .cta-wrap {
       width: 100%;
       display: flex;
@@ -439,7 +430,6 @@
 
     .cta-pill:active { transform: scale(0.97); }
 
-    /* Drawer Personalizza */
     .overlay {
       position: fixed;
       inset: 0;
@@ -571,7 +561,6 @@
     </div>
 
     <div class="center-scene">
-      <!-- Bouquet che esce piano -->
       <div class="bouquet-wrap" id="bouquet-wrap">
         <img id="bouquet-img" class="bouquet-img" alt="Bouquet" />
         <svg class="bouquet-svg" id="bouquet-svg" viewBox="0 0 240 280" width="240" height="280" aria-hidden="true">
@@ -615,7 +604,6 @@
         </svg>
       </div>
 
-      <!-- Bigliettino che sale insieme al bouquet -->
       <article class="note-card" id="note-card">
         <div class="note-tag">Atelier Floreale</div>
         <p class="note-message" id="message-display"></p>
@@ -640,7 +628,13 @@
             </svg>
           </div>
 
-          <button class="wax-seal" id="wax-seal" aria-label="Apri il biglietto">A</button>
+          <button class="wax-seal" id="wax-seal" aria-label="Apri il biglietto">
+            <img
+              src="sigillo.png"
+              alt="Sigillo in ceralacca"
+              onerror="this.remove(); this.parentElement.classList.add('fallback'); this.parentElement.textContent='A';"
+            />
+          </button>
         </div>
       </div>
     </div>
